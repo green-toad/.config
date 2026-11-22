@@ -2,22 +2,22 @@ local terminal    = "kitty"
 local fileManager = "kitty elio"
 local menu	  = "qs -c arch-panel ipc call launcher toggle"
 
-
-
+hl.monitor({
+    output = "HDMI-A-1",
+    mode = "3440x1440@60",
+    position = "0x0",
+    scale = 1
+})
 
 hl.on("hyprland.start", function ()
    hl.exec_cmd("~/.config/scripts/genColor.sh &")
-   hl.exec_cmd("xray -c ~/vpnConfig.json &")
    hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c bigClock &")
    hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c arch-panel &")
    hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c kaomoji &")
 end)
 
-
-
 hl.env("XCURSOR_SIZE", "15")
 hl.env("HYPRCURSOR_SIZE", "15")
-
 
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -27,7 +27,11 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
-
+hl.config({
+    cursor = {
+        no_hardware_cursors = true
+    }
+})
 
 hl.config({
     general = {
