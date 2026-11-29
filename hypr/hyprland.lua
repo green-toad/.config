@@ -9,6 +9,21 @@ hl.monitor({
     scale = 1
 })
 
+hl.monitor({
+    output = "HDMI-A-2",
+    mode = "1920x1080@60",
+    position = "760x1440",
+    scale = 1
+})
+
+hl.config({
+    input = {
+        tablet = {
+            output = "HDMI-A-2"
+        }
+    }
+})
+
 hl.on("hyprland.start", function ()
    hl.exec_cmd("~/.config/scripts/genColor.sh &")
    hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c bigClock &")
