@@ -225,8 +225,9 @@ for i = 1, 10 do
 end
 
 
-hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("hyprshot -m output -m active -f nyashniScreen  --clipboard-only"))
+hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("hyprshot -m output -m active -f nyashniScreen --clipboard-only"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m output -m region -f nyashniScreen --clipboard-only"))
+hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("hyprshot -m output -m region -f nyashniScreen -o ~/"))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
