@@ -9,5 +9,5 @@ if [ -z "$msg" ]; then
 fi
 
 git add -A
-git commit -a -m $msg
+git commit -a -m "$msg"
 git push
