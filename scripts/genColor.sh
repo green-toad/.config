@@ -7,7 +7,7 @@ hellwal -i $wp
 
 cp $HOME/.cache/hellwal/qlm-colors.qml $HOME/.config/quickshell/bigClock/Colors.qml
 
-cp $HOME/.cache/hellwal/qlm-colors.qml $HOME/.config/quickshell/arch-panel-newGen/Colors.qml
+cp $HOME/.cache/hellwal/qlm-colors.qml $HOME/.config/quickshell/arch-panel-with-pins/Colors.qml
 
 cp $HOME/.cache/hellwal/qlm-colors.qml $HOME/.config/quickshell/kaomoji/Colors.qml
 

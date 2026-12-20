@@ -1,6 +1,6 @@
 local terminal    = "kitty"
 local fileManager = "kitty elio"
-local menu	  = "qs -c arch-panel-newGen ipc call launcher toggle"
+local menu	  = "qs -c arch-panel-with-pins ipc call launcher toggle"
 
 hl.monitor({
     output = "HDMI-A-1",
@@ -27,7 +27,7 @@ hl.config({
 hl.on("hyprland.start", function ()
    hl.exec_cmd("~/.config/scripts/genColor.sh &")
    hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c bigClock &")
-   hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c arch-panel-newGen &")
+   hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c arch-panel-with-pins &")
    hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c kaomoji &")
 end)
 
@@ -44,7 +44,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 hl.config({
     cursor = {
-        no_hardware_cursors = true
+        no_hardware_cursors = false
     }
 })
 
