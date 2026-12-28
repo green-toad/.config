@@ -1,24 +1,22 @@
 import QtQuick
 import QtQuick.Layouts
-import "../"
 import "../Services" as Services
 
 // Громкость: кнопка mute, слайдер, проценты.
 RowLayout {
     id: root
-    spacing: 8
-    Colors { id: colors }
+    spacing: Services.Theme.px(8)
 
     Item {
-        Layout.preferredWidth: 22
-        Layout.preferredHeight: 22
+        Layout.preferredWidth: Services.Theme.px(22)
+        Layout.preferredHeight: Services.Theme.px(22)
 
         Text {
             anchors.centerIn: parent
             text: Services.AudioService.muted ? "\uF026" : "\uF028"
-            font.family: "Symbols Nerd Font"
-            font.pixelSize: 14
-            color: Services.AudioService.muted ? colors.color14 : colors.color7
+            font.family: Services.Theme.iconFont
+            font.pixelSize: Services.Theme.px(14)
+            color: Services.AudioService.muted ? Services.Theme.crit : Services.Theme.fgDim
         }
 
         MouseArea {
@@ -38,9 +36,9 @@ RowLayout {
 
     Text {
         text: Math.round(Services.AudioService.volume * 100) + "%"
-        color: colors.color15
-        font.pixelSize: 11
-        Layout.preferredWidth: 32
+        color: Services.Theme.fg
+        font.pixelSize: Services.Theme.px(11)
+        Layout.preferredWidth: Services.Theme.px(36)
         horizontalAlignment: Text.AlignRight
     }
 }

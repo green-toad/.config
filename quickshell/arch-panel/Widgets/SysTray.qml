@@ -4,24 +4,19 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
-import "../"
 import "../Services" as Services
 
-// Иконки трея, перекрашенные под палитру панели; меню работают нативно
-// через QsMenuAnchor.
+// Иконки трея, перекрашенные под палитру панели. ЛКМ - активировать,
+// СКМ - вторичное действие, ПКМ - меню приложения: оно рисуется не отдельным
+// окном, а выпадающей частью панели (DropDownContents/TrayMenuDropdownContent).
 RowLayout {
     id: root
-    spacing: 4
-    Colors { id: colors }
+    spacing: Services.Theme.px(4)
 
-    // Привести иконки приложений к одному цвету панели.
     property bool monochrome: true
-    property color tint: colors.color7
+    property color tint: Services.Theme.fgDim
     // 0..1: насколько сильно закрашивать (1 = чистый силуэт одного цвета)
     property real tintStrength: 0.85
-
-    // Пока открыто контекстное меню иконки, панель нельзя сворачивать
-    // (счётчик общий - Services.PanelState)
 
     Repeater {
         model: SystemTray.items
@@ -30,21 +25,24 @@ RowLayout {
             id: trayItem
             required property SystemTrayItem modelData
 
-            implicitWidth: 26
-            implicitHeight: 26
+            readonly property bool menuOpen: Services.PanelState.trayItem === modelData
+                                             && Services.PanelState.trayMenuVisible
+
+            implicitWidth: Services.Theme.px(26)
+            implicitHeight: Services.Theme.px(26)
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
-                color: colors.color7
-                opacity: (hover.hovered || contextMenu.visible) ? 0.16 : 0
+                radius: Services.Theme.px(7)
+                color: Services.Theme.fg
+                opacity: (hover.hovered || trayItem.menuOpen) ? 0.16 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
             }
 
             IconImage {
                 anchors.centerIn: parent
-                width: 18
-                height: 18
+                width: Services.Theme.px(18)
+                height: Services.Theme.px(18)
                 source: trayItem.modelData.icon
                 asynchronous: true
 
@@ -65,36 +63,22 @@ RowLayout {
             }
 
             MouseArea {
-                id: mouse
                 anchors.fill: parent
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
                 onClicked: mouse => {
                     if (mouse.button === Qt.LeftButton) {
-                        if (trayItem.modelData.onlyMenu) {
-                            trayItem.modelData.display()
-                        } else {
+                        if (trayItem.modelData.onlyMenu && trayItem.modelData.hasMenu)
+                            Services.PanelState.trayMenuRequested(trayItem.modelData, trayItem)
+                        else
                             trayItem.modelData.activate()
-                        }
                     } else if (mouse.button === Qt.MiddleButton) {
                         trayItem.modelData.secondaryActivate()
                     } else if (mouse.button === Qt.RightButton) {
-                        contextMenu.open()
+                        if (trayItem.modelData.hasMenu)
+                            Services.PanelState.trayMenuRequested(trayItem.modelData, trayItem)
                     }
                 }
-            }
-
-            QsMenuAnchor {
-                id: contextMenu
-                menu: trayItem.modelData.menu
-                anchor.item: trayItem
-                anchor.rect.y: trayItem.height
-
-                onVisibleChanged: Services.PanelState.openTrayMenus += visible ? 1 : -1
-            }
-
-            Component.onDestruction: {
-                if (contextMenu.visible) Services.PanelState.openTrayMenus -= 1
             }
         }
     }

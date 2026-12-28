@@ -149,7 +149,10 @@ Shape {
         var edgeL = segs[0].h >= EPS ? Math.min(DR0, segs[0].h) : 0
         var edgeR = segs[n - 1].h >= EPS ? Math.min(DR0, segs[n - 1].h) : 0
 
-        // Радиусы не должны в сумме превышать ширину участка
+        // Радиусы не должны в сумме превышать ширину участка.
+        // orL/orR - скругление нижних углов самого бара у краёв.
+        var orL = OR
+        var orR = OR
         for (i = 0; i < n; i++) {
             var w = segs[i].b - segs[i].a
             var fixed = 0
@@ -159,7 +162,18 @@ Shape {
             if (i === n - 1) { if (segs[i].h < EPS) fixed += OR; else mov += edgeR }
             else mov += tr[i].up ? tr[i].c : tr[i].v
 
-            var sc = mov > 0 ? Math.max(0, Math.min(1, (w - fixed) / mov)) : 1
+            var sc
+            if (fixed > 0 && w < fixed + mov) {
+                // У края бара мало места (дропдаун почти у самого края):
+                // делим ширину пропорционально между скруглением угла бара и
+                // переходами. Раньше путь здесь заходил сам на себя - "ухо",
+                // которое оставалось завёрнутым при раскрытии дропдауна.
+                sc = w / (fixed + mov)
+                if (i === 0 && segs[0].h < EPS) orL = OR * sc
+                if (i === n - 1 && segs[i].h < EPS) orR = OR * sc
+            } else {
+                sc = mov > 0 ? Math.max(0, Math.min(1, (w - fixed) / mov)) : 1
+            }
             if (sc < 1) {
                 if (i === 0) { if (segs[0].h >= EPS) edgeL *= sc }
                 else if (tr[i - 1].up) tr[i - 1].v *= sc
@@ -179,8 +193,8 @@ Shape {
         // правый край
         var yLast = barH + segs[n - 1].h
         if (segs[n - 1].h < EPS) {
-            seg.push("L " + W + "," + (barH - OR))
-            seg.push("A " + OR + "," + OR + " 0 0 1 " + (W - OR) + "," + barH)
+            seg.push("L " + W + "," + (barH - orR))
+            seg.push("A " + orR + "," + orR + " 0 0 1 " + (W - orR) + "," + barH)
         } else {
             seg.push("L " + W + "," + (yLast - edgeR))
             seg.push("A " + edgeR + "," + edgeR + " 0 0 1 " + (W - edgeR) + "," + yLast)
@@ -209,8 +223,8 @@ Shape {
         // левый край
         var y0 = barH + segs[0].h
         if (segs[0].h < EPS) {
-            seg.push("L " + OR + "," + barH)
-            seg.push("A " + OR + "," + OR + " 0 0 1 0," + (barH - OR))
+            seg.push("L " + orL + "," + barH)
+            seg.push("A " + orL + "," + orL + " 0 0 1 0," + (barH - orL))
         } else {
             seg.push("L " + edgeL + "," + y0)
             seg.push("A " + edgeL + "," + edgeL + " 0 0 1 0," + (y0 - edgeL))

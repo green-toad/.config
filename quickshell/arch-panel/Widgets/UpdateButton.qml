@@ -2,32 +2,31 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import "../"
+import "../Services" as Services
 
 Rectangle {
     id: root
 
     property string scriptPath: Quickshell.env("HOME") + "/.config/scripts/genColor.sh"
-    property bool running: false
+    property bool running: updateProc.running
 
-    Colors { id: colors }
-
-    implicitWidth: 140
-    implicitHeight: 34
-    radius: 8
-    color: mouseArea.pressed ? colors.color12 : (mouseArea.containsMouse ? colors.color7 : colors.color10)
+    implicitWidth: Services.Theme.px(150)
+    implicitHeight: Services.Theme.px(37)
+    radius: Services.Theme.px(10)
+    color: mouseArea.pressed ? Services.Theme.controlPress
+         : (mouseArea.containsMouse ? Services.Theme.controlHover : Services.Theme.control)
 
     Behavior on color { ColorAnimation { duration: 100 } }
 
     RowLayout {
         anchors.centerIn: parent
-        spacing: 6
+        spacing: Services.Theme.px(6)
 
         Text {
             text: root.running ? "\uF110" : "\uF021"
-            font.family: "Symbols Nerd Font"
-            font.pixelSize: 13
-            color: colors.color13
+            font.family: Services.Theme.iconFont
+            font.pixelSize: Services.Theme.px(13)
+            color: Services.Theme.accent
 
             RotationAnimation on rotation {
                 running: root.running
@@ -40,8 +39,8 @@ Rectangle {
 
         Text {
             text: root.running ? "Обновление..." : "Обновить"
-            color: colors.color15
-            font.pixelSize: 12
+            color: Services.Theme.fg
+            font.pixelSize: Services.Theme.px(12)
             font.bold: true
         }
     }
@@ -52,17 +51,11 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         enabled: !root.running
-        onClicked: {
-            root.running = true
-            updateProc.running = true
-        }
+        onClicked: updateProc.running = true
     }
 
     Process {
         id: updateProc
         command: ["bash", root.scriptPath]
-        onExited: (exitCode, exitStatus) => {
-            root.running = false
-        }
     }
 }

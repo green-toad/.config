@@ -1,78 +1,60 @@
 import QtQuick
 import QtQuick.Layouts
 import "../Services" as Services
-import "../"
 
-ColumnLayout {
+// Батарея в системном меню. Показывается только там, где она есть
+// (на ПК блока нет совсем - раньше он выводил заглушку "От сети").
+RowLayout {
     id: root
-    spacing: 8
-    Colors { id: colors }
+    spacing: Services.Theme.px(8)
+    visible: Services.BatteryService.available
 
-    // ---- Battery (на месте бывшего слайдера звука)
-    RowLayout {
+    readonly property color levelColor: Services.Theme.batteryLevel(Services.BatteryService.percent)
+
+    Text {
+        text: Services.BatteryService.glyph()
+        font.family: Services.Theme.iconFont
+        font.pixelSize: Services.Theme.px(14)
+        color: root.levelColor
+        Layout.preferredWidth: Services.Theme.px(18)
+    }
+
+    Rectangle {
         Layout.fillWidth: true
-        spacing: 8
-        visible: Services.BatteryService.available
-
-        Text {
-            text: Services.BatteryService.charging ? "\uF0E7" : "\uF240"
-            font.family: "Symbols Nerd Font"
-            font.pixelSize: 14
-            color: colors.color10
-            Layout.preferredWidth: 18
-        }
+        Layout.preferredHeight: Services.Theme.px(16)
+        color: Services.Theme.well
+        radius: Services.Theme.px(4)
+        clip: true
 
         Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 16
-            color: "transparent"
-            border.color: colors.color15
-            border.width: 1
-            radius: 3
-            clip: true
-
-            Rectangle {
-                width: Math.max(0, parent.width * Services.BatteryService.percent - 4)
-                height: parent.height - 4
-                x: 2
-                y: 2
-                radius: 2
-                color: {
-                    var p = Services.BatteryService.percent
-                    if (p < 0.2) return colors.color5
-                    if (p < 0.4) return colors.color11
-                    return colors.color10
-                }
-                Behavior on width { NumberAnimation { duration: 200 } }
-            }
-        }
-
-        Text {
-            text: Math.round(Services.BatteryService.percent * 100) + "%"
-            color: colors.color15
-            font.pixelSize: 11
-            Layout.preferredWidth: 48
-            horizontalAlignment: Text.AlignRight
+            x: Services.Theme.px(2)
+            y: Services.Theme.px(2)
+            width: Math.max(0, (parent.width - Services.Theme.px(4)) * Services.BatteryService.percent)
+            height: parent.height - Services.Theme.px(4)
+            radius: Services.Theme.px(3)
+            color: root.levelColor
+            Behavior on width { NumberAnimation { duration: 200 } }
         }
     }
 
-    // Нет батареи (ПК) - просто пометка, чтобы слот не был пустым
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-        visible: !Services.BatteryService.available
+    Text {
+        text: Math.round(Services.BatteryService.percent * 100) + "%"
+        color: Services.Theme.fg
+        font.pixelSize: Services.Theme.px(12)
+        font.bold: true
+        Layout.preferredWidth: Services.Theme.px(40)
+        horizontalAlignment: Text.AlignRight
+    }
 
-        Text {
-            text: "\uF1E6"
-            font.family: "Symbols Nerd Font"
-            font.pixelSize: 14
-            color: colors.color10
-            Layout.preferredWidth: 18
+    Text {
+        visible: text.length > 0
+        text: {
+            const left = Services.BatteryService.fmtLeft()
+            if (Services.BatteryService.full) return "заряжена"
+            if (left.length === 0) return Services.BatteryService.charging ? "заряжается" : ""
+            return (Services.BatteryService.charging ? "до полной " : "осталось ") + left
         }
-        Text {
-            text: "От сети"
-            color: colors.color15
-            font.pixelSize: 11
-        }
+        color: Services.Theme.fgDim
+        font.pixelSize: Services.Theme.px(10)
     }
 }

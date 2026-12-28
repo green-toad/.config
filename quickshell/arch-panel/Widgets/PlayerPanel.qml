@@ -12,8 +12,8 @@ Item {
     property var colors
     // насколько обложка выходит за блок вбок/вниз (до краёв дропдауна);
     // 10 = стандартные поля DropDown. 0 - не выходить.
-    property real bleed: 10
-    property real cornerRadius: 14
+    property real bleed: Services.Theme.px(10)
+    property real cornerRadius: Services.Theme.px(14)
 
     readonly property var player: Services.Players.active
     readonly property string artUrl: player && player.trackArtUrl ? String(player.trackArtUrl) : ""
@@ -21,8 +21,7 @@ Item {
                                     && player.positionSupported && player.lengthSupported
 
     implicitHeight: col.implicitHeight
-    implicitWidth: 300
-
+    implicitWidth: Services.Theme.px(300)
     function fmt(sec) {
         sec = Math.max(0, Math.floor(sec || 0))
         const h = Math.floor(sec / 3600)
@@ -49,7 +48,7 @@ Item {
         anchors.leftMargin: -root.bleed
         anchors.rightMargin: -root.bleed
         anchors.bottomMargin: -root.bleed
-        anchors.topMargin: 0
+        anchors.topMargin: Services.Theme.px(0)
         radius: root.cornerRadius
         color: "transparent"
 
@@ -70,8 +69,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.colors.color4 }
-                GradientStop { position: 0.35; color: Qt.alpha(root.colors.color4, 0.82) }
+                GradientStop { position: 0.0; color: Services.Theme.bg }
+                GradientStop { position: 0.35; color: Qt.alpha(Services.Theme.bg, 0.82) }
                 GradientStop { position: 1.0; color: Qt.alpha("#000000", 0.40) }
             }
         }
@@ -81,35 +80,33 @@ Item {
     ColumnLayout {
         id: col
         anchors.fill: parent
-        spacing: 6
-
+        spacing: Services.Theme.px(6)
         Text {
             Layout.fillWidth: true
             text: root.player ? (root.player.trackTitle || "Без названия") : "Нет активного плеера"
             elide: Text.ElideRight
-            font.pixelSize: 13
+            font.pixelSize: Services.Theme.px(13)
             font.bold: true
-            color: root.colors.color15
+            color: Services.Theme.fg
         }
 
         Text {
             Layout.fillWidth: true
-            Layout.preferredHeight: 14
+            Layout.preferredHeight: Services.Theme.px(14)
             text: root.player ? (root.player.trackArtist || "") : ""
             elide: Text.ElideRight
-            font.pixelSize: 11
-            color: root.colors.color14
+            font.pixelSize: Services.Theme.px(11)
+            color: Services.Theme.fgDim
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
-
+            spacing: Services.Theme.px(8)
             Text {
-                Layout.preferredWidth: 34
+                Layout.preferredWidth: Services.Theme.px(34)
                 text: root.fmt(root.player ? root.player.position : 0)
-                font.pixelSize: 10
-                color: root.colors.color14
+                font.pixelSize: Services.Theme.px(10)
+                color: Services.Theme.fgDim
             }
 
             StyledSlider {
@@ -122,17 +119,17 @@ Item {
             }
 
             Text {
-                Layout.preferredWidth: 34
+                Layout.preferredWidth: Services.Theme.px(34)
                 horizontalAlignment: Text.AlignRight
                 text: root.fmt(root.player ? root.player.length : 0)
-                font.pixelSize: 10
-                color: root.colors.color14
+                font.pixelSize: Services.Theme.px(10)
+                color: Services.Theme.fgDim
             }
         }
 
         MediaControlWidget {
             Layout.fillWidth: true
-            Layout.preferredHeight: 56
+            Layout.preferredHeight: Services.Theme.px(56)
             colors: root.colors
         }
     }

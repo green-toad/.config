@@ -1,21 +1,24 @@
 import QtQuick
 import QtQuick.Shapes
-import "../"
+import "../Services" as Services
 
-// A simple circular progress ring with a label underneath.
+// Круговой индикатор с подписью. Цвет кольца меняется с нагрузкой
+// (обычный -> предупреждение -> критично); проценты внутри кольца всегда
+// контрастны фону (раньше были color2 на color4 - почти невидимы).
 Item {
     id: root
-    Colors { id: colors }
 
     property real value: 0        // 0..1
     property string label: ""
-    property color ringColor: colors.color13
-    property color trackColor: colors.color0
-    property int size: 64
-    property int thickness: 6
+    property string centerText: ""   // вместо процентов (например "—" или "сон")
+    property string subLabel: ""     // мелкая строка под подписью
+    property color ringColor: Services.Theme.level(value)
+    property color trackColor: Services.Theme.track
+    property int size: Services.Theme.px(64)
+    property int thickness: Services.Theme.px(6)
 
     implicitWidth: size
-    implicitHeight: size + 18
+    implicitHeight: size + Services.Theme.px(18) + (subLabel.length > 0 ? Services.Theme.px(13) : 0)
 
     Behavior on value { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
@@ -55,25 +58,36 @@ Item {
                 radiusX: (root.size - root.thickness) / 2
                 radiusY: (root.size - root.thickness) / 2
                 startAngle: -90
-                sweepAngle: 359.999 * root.value
+                sweepAngle: Math.max(0.01, 359.999 * root.value)
             }
         }
     }
 
     Text {
         anchors.centerIn: shape
-        text: Math.round(root.value * 100) + "%"
-        color: colors.color2
-        font.pixelSize: 12
+        text: root.centerText.length > 0 ? root.centerText : Math.round(root.value * 100) + "%"
+        color: Services.Theme.fg
+        font.pixelSize: Services.Theme.px(12)
         font.bold: true
     }
 
     Text {
+        id: lbl
         anchors.top: shape.bottom
-        anchors.topMargin: 2
+        anchors.topMargin: Services.Theme.px(2)
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.label
-        color: colors.color13
-        font.pixelSize: 11
+        color: Services.Theme.fgDim
+        font.pixelSize: Services.Theme.px(11)
+        font.bold: true
+    }
+
+    Text {
+        visible: root.subLabel.length > 0
+        anchors.top: lbl.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: root.subLabel
+        color: Services.Theme.fgMuted
+        font.pixelSize: Services.Theme.px(10)
     }
 }

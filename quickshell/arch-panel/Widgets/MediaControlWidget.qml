@@ -29,11 +29,11 @@ Rectangle {
     // depends on uiScale (that's a binding loop). implicitHeight below is
     // therefore built purely from the *base* constants.
     // ------------------------------------------------------------------
-    readonly property int baseIconSize: 32
-    readonly property int baseCoverSize: 36
-    readonly property int baseSpacing: 12
-    readonly property int basePadding: 12
-    readonly property int baseRadius: 8
+    readonly property int baseIconSize: Services.Theme.px(32)
+    readonly property int baseCoverSize: Services.Theme.px(36)
+    readonly property int baseSpacing: Services.Theme.px(12)
+    readonly property int basePadding: Services.Theme.px(12)
+    readonly property int baseRadius: Services.Theme.px(8)
 
     readonly property real baselineHeight: baseIconSize + basePadding * 2
     readonly property real uiScale: Math.max(0.65, Math.min(2.0, height / baselineHeight))
@@ -62,14 +62,14 @@ Rectangle {
         MediaIconButton {
             glyph: "⏮"
             size: root.iconSize
-            iconColor: colors?.color7 ?? "#ffffff"
+            iconColor: Services.Theme.fgDim
             onClicked: Services.Players.active?.previous()
         }
 
         MediaIconButton {
             glyph: "⏪"
             size: root.iconSize
-            iconColor: colors?.color7 ?? "#ffffff"
+            iconColor: Services.Theme.fgDim
             onClicked: Services.Players.seekBy(-root.seekStep)
         }
 
@@ -99,14 +99,14 @@ Rectangle {
         MediaIconButton {
             glyph: "⏩"
             size: root.iconSize
-            iconColor: colors?.color7 ?? "#ffffff"
+            iconColor: Services.Theme.fgDim
             onClicked: Services.Players.seekBy(root.seekStep)
         }
 
         MediaIconButton {
             glyph: "⏭"
             size: root.iconSize
-            iconColor: colors?.color7 ?? "#ffffff"
+            iconColor: Services.Theme.fgDim
             onClicked: Services.Players.active?.next()
         }
     }

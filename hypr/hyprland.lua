@@ -1,6 +1,6 @@
 local terminal    = "kitty"
 local fileManager = "kitty elio"
-local menu	  = "qs -c arch-panel-with-pins ipc call launcher toggle"
+local menu	  = "qs -c arch-panel ipc call launcher toggle"
 
 hl.monitor({
     output = "HDMI-A-1",
@@ -26,9 +26,7 @@ hl.config({
 
 hl.on("hyprland.start", function ()
    hl.exec_cmd("~/.config/scripts/genColor.sh &")
-   hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c bigClock &")
-   hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c arch-panel-with-pins &")
-   hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c kaomoji &")
+   hl.exec_cmd("QS_NO_RELOAD_POPUP=1 qs -c arch-panel &")
 end)
 
 hl.env("XCURSOR_SIZE", "15")
@@ -206,8 +204,8 @@ hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- kaomoji shower
 
-hl.bind("ALT + F", hl.dsp.exec_cmd("qs -c ~/.config/quickshell/kaomoji ipc call kaomoji show_pan"))
-hl.bind("ALT + F", hl.dsp.exec_cmd("qs -c ~/.config/quickshell/kaomoji ipc call kaomoji hide_pan"), { release = true })
+hl.bind("ALT + F", hl.dsp.exec_cmd("qs -c arch-panel ipc call kaomoji show_pan"))
+hl.bind("ALT + F", hl.dsp.exec_cmd("qs -c arch-panel ipc call kaomoji hide_pan"), { release = true })
 
 
 -- Move focus with mainMod + arrow keys

@@ -1,13 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
-import "../"
+import "../Services" as Services
 
 Row {
     id: root
-    spacing: 10
-
-    Colors { id: colors }
+    spacing: Services.Theme.px(10)
 
     readonly property var hyprWorkspaces: Hyprland.workspaces
     readonly property int activeId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
@@ -15,7 +13,7 @@ Row {
 
     Repeater {
         model: root.visibleCount
-        
+
         delegate: Rectangle {
             id: dot
             required property int index
@@ -28,17 +26,20 @@ Row {
                 return false
             }
 
-            width: active ? 18 : 8
-            height: 8
-            radius: 4
-            color: active ? colors.color9 : (exists ? colors.color6 : colors.color0)
+            width: active ? Services.Theme.px(18) : Services.Theme.px(8)
+            height: Services.Theme.px(8)
+            radius: height / 2
+            // раньше пустые рабочие столы красились в color0 - почти чёрный
+            // на тёмной панели; теперь читаемые оттенки темы
+            color: active ? Services.Theme.accent
+                 : (exists ? Services.Theme.fgMuted : Services.Theme.track)
 
             Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
             Behavior on color { ColorAnimation { duration: 140 } }
 
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: 0
+                anchors.margins: -Services.Theme.px(3)
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hyprland.dispatch("workspace " + dot.wsId)
             }

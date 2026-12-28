@@ -10,7 +10,7 @@ Item {
     property var colors
 
     // 320/60 минус поля дропдауна: полный список или только заголовок с тумблером
-    implicitHeight: Services.WifiService.wifiEnabled ? 300 : 40
+    implicitHeight: Services.WifiService.wifiEnabled ? Services.Theme.px(300) : Services.Theme.px(40)
 
     property var expandedNetwork: null
     property string authError: ""
@@ -32,24 +32,22 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 6
-
+        spacing: Services.Theme.px(6)
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
-
+            spacing: Services.Theme.px(8)
             Text {
                 text: "\uF1EB"
                 font.family: "Symbols Nerd Font"
-                font.pixelSize: 15
-                color: Services.WifiService.wifiEnabled ? root.colors.color10 : root.colors.color5
+                font.pixelSize: Services.Theme.px(15)
+                color: Services.WifiService.wifiEnabled ? Services.Theme.accent : Services.Theme.fgMuted
             }
 
             Text {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                font.pixelSize: 12
-                color: root.colors.color15
+                font.pixelSize: Services.Theme.px(12)
+                color: Services.Theme.fg
                 text: {
                     if (!Services.WifiService.available) return "Адаптер не найден"
                     if (!Services.WifiService.wifiEnabled) return "Wi-Fi выключен"
@@ -61,20 +59,20 @@ Item {
             BusyIndicator {
                 visible: Services.WifiService.scanning
                 running: visible
-                implicitWidth: 25
-                implicitHeight: 25
+                implicitWidth: Services.Theme.px(25)
+                implicitHeight: Services.Theme.px(25)
             }
 
             Text {
                 text: "\uF021"
                 font.family: "Symbols Nerd Font"
-                font.pixelSize: 13
-                color: root.colors.color7
+                font.pixelSize: Services.Theme.px(13)
+                color: Services.Theme.fgDim
                 opacity: rescanArea.containsMouse ? 1 : 0.7
                 MouseArea {
                     id: rescanArea
                     anchors.fill: parent
-                    anchors.margins: -5
+                    anchors.margins: -Services.Theme.px(5)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Services.WifiService.startScan()
@@ -90,20 +88,12 @@ Item {
             Rectangle {
                 id: wifiButton
 
-                implicitWidth: 24
-                implicitHeight: 24
-                radius: 11
-                color: mouseArea.pressed ?
-                    root.colors.color8 :
-                    (
-                        mouseArea.containsMouse ?
-                        root.colors.color2 :
-                        (
-                            Services.WifiService.wifiEnabled ?
-                            root.colors.color10 :
-                            root.colors.color8
-                        )
-                    )
+                implicitWidth: Services.Theme.px(24)
+                implicitHeight: Services.Theme.px(24)
+                radius: Services.Theme.px(11)
+                color: mouseArea.pressed ? Services.Theme.controlPress
+                     : (Services.WifiService.wifiEnabled ? Services.Theme.accent
+                        : (mouseArea.containsMouse ? Services.Theme.controlHover : Services.Theme.control))
 
                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -111,10 +101,8 @@ Item {
                     anchors.centerIn: parent
                     text: "\u{F1EB}"
                     font.family: "Symbols Nerd Font"
-                    font.pixelSize: 13
-                    color: Services.WifiService.wifiEnabled
-                        ? root.colors.color13
-                        : root.colors.color11
+                    font.pixelSize: Services.Theme.px(13)
+                    color: Services.WifiService.wifiEnabled ? Services.Theme.onAccent : Services.Theme.fgMuted
                 }
 
                 MouseArea {
@@ -128,7 +116,7 @@ Item {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: root.colors.color8; opacity: 0.35 }
+        Rectangle { Layout.fillWidth: true; height: 1; color: Services.Theme.track }
 
         ListView {
             id: netList
@@ -137,40 +125,38 @@ Item {
             clip: true
             visible: Services.WifiService.wifiEnabled
             model: Services.WifiService.sortedNetworks
-            spacing: 2
+            spacing: Services.Theme.px(2)
             boundsBehavior: Flickable.StopAtBounds
 
             delegate: ColumnLayout {
                 width: netList.width
-                spacing: 0
-
+                spacing: Services.Theme.px(0)
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 38
-                    radius: 8
+                    implicitHeight: Services.Theme.px(38)
+                    radius: Services.Theme.px(8)
                     color: modelData.connected
-                           ? root.colors.color6
-                           : (rowHover.hovered ? root.colors.color2 : "transparent")
+                           ? Services.Theme.selection
+                           : (rowHover.hovered ? Services.Theme.hover : "transparent")
 
                     Behavior on color { ColorAnimation { duration: 100 } }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 8
-
+                        anchors.margins: Services.Theme.px(8)
+                        spacing: Services.Theme.px(8)
                         Text {
                             text: root.signalIcon(modelData.signalStrength)
                             font.family: "Symbols Nerd Font"
-                            font.pixelSize: 14
-                            color: root.colors.color7
+                            font.pixelSize: Services.Theme.px(14)
+                            color: Services.Theme.fgDim
                         }
 
                         Text {
                             Layout.fillWidth: true
                             text: modelData.name
-                            color: root.colors.color15
-                            font.pixelSize: 12
+                            color: Services.Theme.fg
+                            font.pixelSize: Services.Theme.px(12)
                             elide: Text.ElideRight
                         }
 
@@ -178,8 +164,8 @@ Item {
                             visible: modelData.security !== WifiSecurityType.Open
                             text: "\uF023"
                             font.family: "Symbols Nerd Font"
-                            font.pixelSize: 10
-                            color: root.colors.color7
+                            font.pixelSize: Services.Theme.px(10)
+                            color: Services.Theme.fgDim
                             opacity: 0.7
                         }
 
@@ -187,19 +173,19 @@ Item {
                             visible: modelData.connected
                             text: "\uF00C"
                             font.family: "Symbols Nerd Font"
-                            font.pixelSize: 11
-                            color: root.colors.color10
+                            font.pixelSize: Services.Theme.px(11)
+                            color: Services.Theme.ok
                         }
 
                         Text {
                             visible: modelData.known && rowHover.hovered
                             text: "\uF1F8"
                             font.family: "Symbols Nerd Font"
-                            font.pixelSize: 11
-                            color: root.colors.color5
+                            font.pixelSize: Services.Theme.px(11)
+                            color: Services.Theme.crit
                             MouseArea {
                                 anchors.fill: parent
-                                anchors.margins: -5
+                                anchors.margins: -Services.Theme.px(5)
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     Services.WifiService.forget(modelData)
@@ -240,25 +226,24 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 10
-                    Layout.rightMargin: 4
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
+                    Layout.leftMargin: Services.Theme.px(10)
+                    Layout.rightMargin: Services.Theme.px(4)
+                    Layout.topMargin: Services.Theme.px(4)
+                    Layout.bottomMargin: Services.Theme.px(4)
                     visible: root.expandedNetwork === modelData
-                    spacing: 6
-
+                    spacing: Services.Theme.px(6)
                     TextField {
                         id: pwField
                         Layout.fillWidth: true
                         placeholderText: root.authError.length > 0 ? root.authError : "Пароль"
                         echoMode: TextInput.Password
-                        color: root.colors.color7
-                        placeholderTextColor: root.authError.length > 0 ? root.colors.color5 : root.colors.color7
+                        color: Services.Theme.fgDim
+                        placeholderTextColor: root.authError.length > 0 ? Services.Theme.crit : Services.Theme.fgMuted
                         background: Rectangle {
-                            implicitHeight: 30
-                            radius: 8
-                            color: root.colors.color2
-                            border.color: root.colors.color4
+                            implicitHeight: Services.Theme.px(30)
+                            radius: Services.Theme.px(8)
+                            color: Services.Theme.well
+                            border.color: Services.Theme.track
                             border.width: 1
                         }
                         onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
@@ -271,10 +256,10 @@ Item {
                     Text {
                         text: "\uF00C"
                         font.family: "Symbols Nerd Font"
-                        color: root.colors.color10
+                        color: Services.Theme.ok
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -6
+                            anchors.margins: -Services.Theme.px(6)
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.authError = ""
@@ -286,10 +271,10 @@ Item {
                     Text {
                         text: "\uF00D"
                         font.family: "Symbols Nerd Font"
-                        color: root.colors.color5
+                        color: Services.Theme.crit
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -6
+                            anchors.margins: -Services.Theme.px(6)
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.expandedNetwork = null
                         }
@@ -301,9 +286,9 @@ Item {
                 anchors.centerIn: parent
                 visible: netList.count === 0 && Services.WifiService.wifiEnabled && !Services.WifiService.scanning
                 text: "Сети не найдены"
-                color: root.colors.color7
+                color: Services.Theme.fgDim
                 opacity: 0.6
-                font.pixelSize: 12
+                font.pixelSize: Services.Theme.px(12)
             }
         }
     }

@@ -1,11 +1,11 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../"
+import "../Services" as Services
 
+// Зона для картинки: скидываешь файл - запускается genStatColor.sh.
 Rectangle {
     id: root
-    Colors { id: colors }
 
     property string scriptPath: Quickshell.env("HOME") + "/.config/scripts/genStatColor.sh"
 
@@ -13,48 +13,54 @@ Rectangle {
     property string lastFile: ""
     property string statusText: "Перетащите изображение сюда"
 
-    color: hovering ? colors.color8 : colors.color9
-    radius: 10
-    border.width: 2
-    border.color: hovering ? colors.color14 : colors.color2
+    color: hovering ? Services.Theme.wellHover : Services.Theme.well
+    radius: Services.Theme.px(10)
+    border.width: Services.Theme.px(2)
+    border.color: hovering ? Services.Theme.accent : Services.Theme.track
 
     Behavior on color { ColorAnimation { duration: 120 } }
     Behavior on border.color { ColorAnimation { duration: 120 } }
 
-    Column {
+    Row {
         anchors.centerIn: parent
-        spacing: 4
-        width: parent.width - 16
+        spacing: Services.Theme.px(10)
+        width: Math.min(implicitWidth, parent.width - Services.Theme.px(16))
 
         Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
+            anchors.verticalCenter: parent.verticalCenter
             text: "\uF03E"
-            font.family: "Symbols Nerd Font"
-            font.pixelSize: 20
-            color: colors.color5
+            font.family: Services.Theme.iconFont
+            font.pixelSize: Services.Theme.px(20)
+            color: Services.Theme.accent
         }
 
         Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.width - Services.Theme.px(60))
+            elide: Text.ElideRight
             text: root.statusText
-            color: "#a6adc8"
-            font.pixelSize: 10
+            color: Services.Theme.fgDim
+            font.pixelSize: Services.Theme.px(11)
         }
     }
 
     DropArea {
         anchors.fill: parent
-        onEntered: drag => { root.hovering = true }
-        onExited: root.hovering = false
+        onEntered: drag => {
+            root.hovering = true
+            Services.PanelState.dragging = true
+        }
+        onExited: {
+            root.hovering = false
+            Services.PanelState.dragging = false
+        }
 
         onDropped: drop => {
             root.hovering = false
+            Services.PanelState.dragging = false
             let path = ""
             if (drop.hasUrls && drop.urls.length > 0) {
-                path = drop.urls[0].toString().replace("file://", "")
+                path = decodeURIComponent(drop.urls[0].toString().replace("file://", ""))
             } else if (drop.hasText) {
                 path = drop.text.trim()
             }

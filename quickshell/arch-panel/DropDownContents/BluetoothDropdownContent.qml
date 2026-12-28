@@ -12,7 +12,7 @@ Item {
     property var colors
 
     // 320/60 минус поля дропдауна: полный список или только заголовок с тумблером
-    implicitHeight: Services.BluetoothService.enabled ? 300 : 40
+    implicitHeight: Services.BluetoothService.enabled ? Services.Theme.px(300) : Services.Theme.px(40)
 
     onVisibleChanged: {
         if (visible) Services.BluetoothService.setDiscovering(true)
@@ -31,25 +31,23 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 6
-
+        spacing: Services.Theme.px(6)
         // --- header ---
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
-
+            spacing: Services.Theme.px(8)
             Text {
                 text: "\uF294"
                 font.family: "Symbols Nerd Font"
-                font.pixelSize: 15
-                color: Services.BluetoothService.enabled ? root.colors.color10 : root.colors.color5
+                font.pixelSize: Services.Theme.px(15)
+                color: Services.BluetoothService.enabled ? Services.Theme.accent : Services.Theme.fgMuted
             }
 
             Text {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                font.pixelSize: 12
-                color: root.colors.color15
+                font.pixelSize: Services.Theme.px(12)
+                color: Services.Theme.fg
                 text: {
                     if (!Services.BluetoothService.available) return "Адаптер не найден"
                     if (!Services.BluetoothService.enabled) return "Bluetooth выключен"
@@ -63,8 +61,8 @@ Item {
             BusyIndicator {
                 visible: Services.BluetoothService.discovering
                 running: visible
-                implicitWidth: 25
-                implicitHeight: 25
+                implicitWidth: Services.Theme.px(25)
+                implicitHeight: Services.Theme.px(25)
             }
 
             // Switch {
@@ -75,20 +73,12 @@ Item {
             Rectangle {
                 id: bluetoothButton
 
-                implicitWidth: 27
-                implicitHeight: 27
-                radius: 13
-                color: mouseArea.pressed ? 
-                    root.colors.color8 : 
-                    (
-                        mouseArea.containsMouse ? 
-                        root.colors.color2 : 
-                        (
-                            Services.BluetoothService.enabled ?
-                            root.colors.color10 : 
-                            root.colors.color8
-                        )
-                    )
+                implicitWidth: Services.Theme.px(27)
+                implicitHeight: Services.Theme.px(27)
+                radius: Services.Theme.px(13)
+                color: mouseArea.pressed ? Services.Theme.controlPress
+                     : (Services.BluetoothService.enabled ? Services.Theme.accent
+                        : (mouseArea.containsMouse ? Services.Theme.controlHover : Services.Theme.control))
 
                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -96,10 +86,8 @@ Item {
                     anchors.centerIn: parent
                     text: "\u{F293}"
                     font.family: "Symbols Nerd Font"
-                    font.pixelSize: 17
-                    color: Services.BluetoothService.enabled
-                        ? root.colors.color13
-                        : root.colors.color11
+                    font.pixelSize: Services.Theme.px(17)
+                    color: Services.BluetoothService.enabled ? Services.Theme.onAccent : Services.Theme.fgMuted
                 }
 
                 MouseArea {
@@ -112,7 +100,7 @@ Item {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: root.colors.color8; opacity: 0.35 }
+        Rectangle { Layout.fillWidth: true; height: 1; color: Services.Theme.track }
 
         // --- список устройств ---
         ListView {
@@ -122,41 +110,39 @@ Item {
             clip: true
             visible: Services.BluetoothService.enabled
             model: Services.BluetoothService.sortedDevices
-            spacing: 2
+            spacing: Services.Theme.px(2)
             boundsBehavior: Flickable.StopAtBounds
 
             delegate: Rectangle {
                 width: devList.width
-                implicitHeight: 42
-                radius: 8
+                implicitHeight: Services.Theme.px(42)
+                radius: Services.Theme.px(8)
                 color: modelData.connected
-                       ? root.colors.color6
-                       : (rowHover.hovered ? root.colors.color2 : "transparent")
+                       ? Services.Theme.selection
+                       : (rowHover.hovered ? Services.Theme.hover : "transparent")
 
                 Behavior on color { ColorAnimation { duration: 100 } }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 8
-                    spacing: 8
-
+                    anchors.margins: Services.Theme.px(8)
+                    spacing: Services.Theme.px(8)
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 0
-
+                        spacing: Services.Theme.px(0)
                         Text {
                             Layout.fillWidth: true
                             text: modelData.name.length > 0 ? modelData.name : modelData.deviceName
-                            color: root.colors.color15
-                            font.pixelSize: 12
+                            color: Services.Theme.fg
+                            font.pixelSize: Services.Theme.px(12)
                             elide: Text.ElideRight
                         }
                         Text {
                             Layout.fillWidth: true
                             text: root.stateLabel(modelData)
-                            color: root.colors.color7
+                            color: Services.Theme.fgDim
                             opacity: 0.65
-                            font.pixelSize: 10
+                            font.pixelSize: Services.Theme.px(10)
                             elide: Text.ElideRight
                         }
                     }
@@ -165,8 +151,8 @@ Item {
                         visible: modelData.batteryAvailable
                         text: "\uF240 " + Math.round(modelData.battery * 100) + "%"
                         font.family: "Symbols Nerd Font"
-                        font.pixelSize: 10
-                        color: root.colors.color7
+                        font.pixelSize: Services.Theme.px(10)
+                        color: Services.Theme.fgDim
                         opacity: 0.75
                     }
 
@@ -175,11 +161,11 @@ Item {
                         visible: modelData.paired && rowHover.hovered
                         text: "\uF1F8"
                         font.family: "Symbols Nerd Font"
-                        font.pixelSize: 11
-                        color: root.colors.color5
+                        font.pixelSize: Services.Theme.px(11)
+                        color: Services.Theme.crit
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -5
+                            anchors.margins: -Services.Theme.px(5)
                             cursorShape: Qt.PointingHandCursor
                             onClicked: Services.BluetoothService.forget(modelData)
                         }
@@ -187,17 +173,17 @@ Item {
 
                     // Основная кнопка действия: подключить/отключить/сопрячь
                     Rectangle {
-                        implicitWidth: actionLabel.implicitWidth + 16
-                        implicitHeight: 24
-                        radius: 7
-                        color: actionArea.pressed ? root.colors.color12
-                               : (actionArea.containsMouse ? root.colors.color7 : root.colors.color4)
+                        implicitWidth: actionLabel.implicitWidth + Services.Theme.px(16)
+                        implicitHeight: Services.Theme.px(24)
+                        radius: Services.Theme.px(7)
+                        color: actionArea.pressed ? Services.Theme.controlPress
+                               : (actionArea.containsMouse ? Services.Theme.controlHover : Services.Theme.control)
 
                         Text {
                             id: actionLabel
                             anchors.centerIn: parent
-                            font.pixelSize: 11
-                            color: root.colors.color15
+                            font.pixelSize: Services.Theme.px(11)
+                            color: Services.Theme.fg
                             text: {
                                 if (modelData.connected) return "Отключить"
                                 if (modelData.paired) return "Подключить"
@@ -229,9 +215,9 @@ Item {
                 anchors.centerIn: parent
                 visible: devList.count === 0 && Services.BluetoothService.enabled
                 text: Services.BluetoothService.discovering ? "Поиск…" : "Устройства не найдены"
-                color: root.colors.color7
+                color: Services.Theme.fgDim
                 opacity: 0.6
-                font.pixelSize: 12
+                font.pixelSize: Services.Theme.px(12)
             }
         }
     }

@@ -1,30 +1,23 @@
 import QtQuick
+import "../Services" as Services
 
-// Иконка бара: по наведению просит открыть дропдаун.
+// Иконка бара (только рисует; наведение обрабатывает BarWidget).
 Item {
     id: icon
 
-    property int barHeight: 30
+    property int barHeight: Services.Theme.px(30)
     property string glyph: ""
     property int glyphSize: 14
-    property color glyphColor: "white"
-    property string dropdown: ""
+    property color glyphColor: Services.Theme.fgDim
 
-    signal triggered(string name)
-
-    implicitWidth: 46
-    width: 46
+    width: Services.Theme.px(46)
     height: barHeight
 
     Text {
         anchors.centerIn: parent
         text: icon.glyph
-        font.family: "Symbols Nerd Font"
-        font.pixelSize: icon.glyphSize
+        font.family: Services.Theme.iconFont
+        font.pixelSize: Services.Theme.px(icon.glyphSize)
         color: icon.glyphColor
-    }
-
-    HoverHandler {
-        onHoveredChanged: if (hovered && icon.dropdown !== "") icon.triggered(icon.dropdown)
     }
 }
